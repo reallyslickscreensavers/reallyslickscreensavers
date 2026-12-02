@@ -250,7 +250,7 @@ void setDefaults(){
 	s.dFocus = 30;
 	s.dSpeed = 20;
 	s.dResolution = 25;
-	dFrameRateLimit = 30;
+	dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 }
 
 

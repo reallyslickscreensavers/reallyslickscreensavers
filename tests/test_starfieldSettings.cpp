@@ -24,7 +24,7 @@ TEST(Ranges, MatchDocumentedValues) {
     EXPECT_EQ(kStarSize.hi, 10);
     EXPECT_EQ(kFrameRate.lo, 1);
     EXPECT_EQ(kFrameRate.hi, 1000);
-    EXPECT_EQ(kDefaultFrameRate, 60);
+    EXPECT_EQ(kDefaultFrameRate, 30);
 }
 
 TEST(Defaults, MatchDocumentedValues) {

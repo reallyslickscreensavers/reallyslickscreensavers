@@ -13,6 +13,9 @@
 
 #include "support/saver_test_common.h"
 
+// For dFrameRateLimit and registryPath, which the framework declares.
+#include <rsWin32Saver/rsWin32Saver.h>
+
 #include <array>
 #include <vector>
 
@@ -793,4 +796,10 @@ TEST(SkyrocketDialogs, ConfigureDialogRestoresDefaults) {
     screenSaverConfigureDialog(nullptr, WM_COMMAND, DEFAULTS, 0);
 
     EXPECT_EQ(dMaxrockets, defaultRockets);
+}
+
+TEST(SkyrocketDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    dFrameRateLimit = 144;
+    setDefaults();
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
 }

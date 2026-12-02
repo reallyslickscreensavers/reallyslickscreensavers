@@ -488,3 +488,9 @@ TEST(HyperspaceDialogs, ConfigureDialogRestoresDefaults) {
 
     EXPECT_EQ(dStars, defaultStars);
 }
+
+TEST(HyperspaceDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    dFrameRateLimit = 144;
+    setDefaults();
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
+}

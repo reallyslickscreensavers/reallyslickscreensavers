@@ -9,6 +9,9 @@
 
 #include "support/saver_test_common.h"
 
+// For dFrameRateLimit and registryPath, which the framework declares.
+#include <rsWin32Saver/rsWin32Saver.h>
+
 // Seeding is what makes the isosurface assertions below a fixed outcome
 // rather than a probable one.
 
@@ -424,4 +427,10 @@ TEST(HeliosDialogs, ConfigureDialogRestoresDefaults) {
     screenSaverConfigureDialog(nullptr, WM_COMMAND, DEFAULTS, 0);
 
     EXPECT_EQ(dIons, defaultIons);
+}
+
+TEST(HeliosDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    dFrameRateLimit = 144;
+    setDefaults();
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
 }

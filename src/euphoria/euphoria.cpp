@@ -705,6 +705,10 @@ void readRegistry(){
 
 	setDefaults(DEFAULTS1);
 
+	// Not part of setDefaults: the presets leave the frame rate limit alone,
+	// because it is a technical choice rather than a visual one.
+	dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
+
 	result = RegOpenKeyEx(HKEY_CURRENT_USER, registryPath, 0, KEY_READ, &skey);
 	if(result != ERROR_SUCCESS)
 		return;

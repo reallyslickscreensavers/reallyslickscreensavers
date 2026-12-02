@@ -413,6 +413,7 @@ void setDefaults(){
 	dColorfadespeed = 15;
 	dChromatek = 0;
 	dConnections = 0;
+	dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 }
 
 

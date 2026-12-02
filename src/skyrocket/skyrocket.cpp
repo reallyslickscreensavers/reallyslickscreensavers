@@ -1002,6 +1002,7 @@ void setDefaults(){
 	dClouds = 1;
 	dEarth = 1;
 	dIllumination = 1;
+	dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 }
 
 

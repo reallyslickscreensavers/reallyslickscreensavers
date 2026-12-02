@@ -483,3 +483,19 @@ TEST(MicrocosmDialogs, EveryPresetButtonRestoresItsPreset) {
         EXPECT_EQ(dResolution, expected) << "preset button " << i;
     }
 }
+
+// The presets are visual choices and leave the frame rate limit alone; the
+// default is applied by readRegistry instead, before any stored value is read.
+TEST(MicrocosmDefaults, PresetsLeaveTheFrameRateLimitAlone) {
+    dFrameRateLimit = 144;
+    setDefaults(0);
+    EXPECT_EQ(dFrameRateLimit, 144u);
+}
+
+TEST(MicrocosmDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    if (savertest::StoredSettingsExist(registryPath))
+        GTEST_SKIP() << "this machine has stored settings for the saver";
+    dFrameRateLimit = 144;
+    readRegistry();
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
+}

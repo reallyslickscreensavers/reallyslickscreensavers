@@ -51,6 +51,16 @@ constexpr int clampIntToRange(int v, Range r) {
     return v;
 }
 
+// The frame rate limit every saver starts with, in frames per second.
+//
+// A screen saver runs on an idle machine, so it should not render flat out:
+// uncapped, each saver spins a core and the GPU as fast as they will go, and
+// under a virtualised GPU the uneven frame delivery shows as visible stutter.
+// 30 keeps the load and the power draw low and the pacing even. The limit is
+// still a per-saver setting, so anyone who wants more raises it in the dialog;
+// a stored 0 keeps its meaning of "unlimited".
+constexpr unsigned int kDefaultFrameRateLimit = 30;
+
 }  // namespace rssaver
 
 #endif

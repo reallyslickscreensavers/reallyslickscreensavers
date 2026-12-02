@@ -280,3 +280,9 @@ TEST(PlasmaDialogs, ConfigureDialogRestoresDefaults) {
 
     EXPECT_EQ(state().dZoom, defaultZoom) << "the Defaults button must reset the settings";
 }
+
+TEST(PlasmaDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    dFrameRateLimit = 144;
+    setDefaults();
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
+}

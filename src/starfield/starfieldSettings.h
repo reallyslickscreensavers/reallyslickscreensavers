@@ -50,8 +50,9 @@ constexpr int kDefaultNumStars = 5000;
 constexpr int kDefaultSpeed    = 5;
 constexpr int kDefaultStarSize = 2;
 
-// Offered in the FPS field when the limit is switched off
-constexpr int kDefaultFrameRate = 60;
+// The limit the saver starts with, and the number offered in the FPS field
+// when the limit is switched off. Shared with every other saver.
+constexpr int kDefaultFrameRate = (int)rssaver::kDefaultFrameRateLimit;
 
 
 // The stored frame rate limit keeps its original meaning, where 0 is

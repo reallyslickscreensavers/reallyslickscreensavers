@@ -210,7 +210,7 @@ void setDefaults(){
 	s.dNumStars = starfieldSettings::kDefaultNumStars;
 	s.dSpeed = starfieldSettings::kDefaultSpeed;
 	s.dStarSize = starfieldSettings::kDefaultStarSize;
-	dFrameRateLimit = 0;  // unlimited
+	dFrameRateLimit = starfieldSettings::kDefaultFrameRate;
 }
 
 

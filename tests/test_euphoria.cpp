@@ -9,6 +9,9 @@
 
 #include "support/saver_test_common.h"
 
+// For dFrameRateLimit and registryPath, which the framework declares.
+#include <rsWin32Saver/rsWin32Saver.h>
+
 #include <array>
 
 #include "resource.h"
@@ -288,4 +291,20 @@ TEST(EuphoriaDialogs, EveryPresetButtonRestoresItsPreset) {
 
         EXPECT_EQ(dWisps, expected) << "preset button " << button;
     }
+}
+
+// The presets are visual choices and leave the frame rate limit alone; the
+// default is applied by readRegistry instead, before any stored value is read.
+TEST(EuphoriaDefaults, PresetsLeaveTheFrameRateLimitAlone) {
+    dFrameRateLimit = 144;
+    setDefaults(DEFAULTS1);
+    EXPECT_EQ(dFrameRateLimit, 144u);
+}
+
+TEST(EuphoriaDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    if (savertest::StoredSettingsExist(registryPath))
+        GTEST_SKIP() << "this machine has stored settings for the saver";
+    dFrameRateLimit = 144;
+    readRegistry();
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
 }
