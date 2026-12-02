@@ -42,7 +42,15 @@ stretchedParticle::stretchedParticle(){
 	pos[0] = pos[1] = pos[2] = 0.0f;
 	lastPos[0] = lastPos[1] = lastPos[2] = 0.0f;
 	drawPos[0] = drawPos[1] = drawPos[2] = 0.0f;
-	
+	// draw() reads both of these before it has ever written lastScreenPos, and
+	// screenPos too for a star that starts behind the camera. Left as whatever
+	// the allocator handed back, a NaN there reaches glScalef, glRotatef and
+	// glColor3f on the first frame, because every clamp on the way is a
+	// comparison and NaN fails them all.
+	screenPos[0] = screenPos[1] = 0.0;
+	lastScreenPos[0] = lastScreenPos[1] = 0.0;
+	fov = 0.0f;
+
 	radius = 0.03f;
 	color[0] = color[1] = color[2] = 1.0f;
 }
@@ -78,6 +86,14 @@ void stretchedParticle::draw(float* eyepoint){
 	bbMat[6] = bbMat[7] = bbMat[8] = bbMat[9] =
 	bbMat[11] = bbMat[12] = bbMat[13] = bbMat[14] = 0.0f;
 	float n =  sqrtf(pd[0] * pd[0] + pd[1] * pd[1] + pd[2] * pd[2]);
+	// A star sitting exactly on the eye point has no direction to face, and
+	// dividing by that zero distance would put NaN in the billboard matrix.
+	// It would cover the whole view anyway, so it is not drawn this frame.
+	if(n <= 0.0f){
+		lastScreenPos[0] = screenPos[0];
+		lastScreenPos[1] = screenPos[1];
+		return;
+	}
 	bbMat[8] = pd[0] / n;
 	bbMat[9] = pd[1] / n;
 	bbMat[10] = pd[2] / n;

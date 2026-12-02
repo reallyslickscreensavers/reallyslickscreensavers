@@ -21,9 +21,12 @@
 #include <rsWin32Saver/rsWin32Saver.h>
 
 #include <array>
+#include <cstring>
+#include <new>
 
 #include "resource.h"
 #include "hyperspaceSettings.h"
+#include "stretchedParticle.h"
 
 // hyperspace.cpp has no header; its contract with the framework is by name. See
 // the note on cpp:S5421 in test_fieldlines.cpp - these are declarations, not
@@ -487,4 +490,40 @@ TEST(HyperspaceDialogs, ConfigureDialogRestoresDefaults) {
     screenSaverConfigureDialog(nullptr, WM_COMMAND, DEFAULTS, 0);
 
     EXPECT_EQ(dStars, defaultStars);
+}
+
+// --- stars -----------------------------------------------------------------
+
+TEST(HyperspaceStars, AStarStartsWithAKnownScreenPosition) {
+    // draw() subtracts lastScreenPos from screenPos before it has written
+    // either, so the constructor has to. Built over all-ones storage because
+    // that bit pattern is a NaN for a double: with the members left
+    // uninitialised these read back as NaN rather than as zero.
+    alignas(stretchedParticle) unsigned char storage[sizeof(stretchedParticle)];
+    std::memset(storage, 0xFF, sizeof(storage));
+    stretchedParticle* star = new (storage) stretchedParticle;
+
+    EXPECT_EQ(star->screenPos[0], 0.0);
+    EXPECT_EQ(star->screenPos[1], 0.0);
+    EXPECT_EQ(star->lastScreenPos[0], 0.0);
+    EXPECT_EQ(star->lastScreenPos[1], 0.0);
+
+    star->~stretchedParticle();
+}
+
+TEST_F(Hyperspace, AStarOnTheEyePointIsNotDrawn) {
+    // Zero distance to the eye would divide by zero building the billboard
+    // matrix and hand the driver NaN. The star is skipped for that frame.
+    start();
+    stretchedParticle star;
+    float eye[3] = {1.0f, 2.0f, 3.0f};
+    star.pos[0] = star.lastPos[0] = eye[0];
+    star.pos[1] = star.lastPos[1] = eye[1];
+    star.pos[2] = star.lastPos[2] = eye[2];
+    glstub::reset();
+
+    star.draw(eye);
+
+    EXPECT_EQ(glstub::trace().totalVertices(), 0u);
+    EXPECT_TRUE(savertest::MatrixStackBalanced());
 }
