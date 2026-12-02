@@ -38,6 +38,10 @@ PFNGLUNIFORM1IARBPROC glUniform1iARB;
 
 int queryExtension(char* name){
 	char* extensions = (char *)glGetString(GL_EXTENSIONS);
+	// NULL when there is no current context, which is what a failed
+	// wglCreateContext leaves behind. No extensions, rather than strstr(NULL).
+	if(!extensions)
+		return 0;
 	char* start = extensions;
 	char* position;
 	char* end;
