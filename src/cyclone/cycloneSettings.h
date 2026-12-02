@@ -35,7 +35,9 @@ constexpr int kDefaultParticles  = 400;
 constexpr int kDefaultSize       = 7;
 constexpr int kDefaultComplexity = 3;
 constexpr int kDefaultSpeed      = 10;
-constexpr int kDefaultFrameRate  = 60;
+// Kept equal to rssaver::kDefaultFrameRateLimit in src/common/saverSettings.h,
+// which this header deliberately does not include.
+constexpr int kDefaultFrameRate  = 30;
 
 
 // Registry values arrive as DWORD. Keeping this unsigned until after the upper

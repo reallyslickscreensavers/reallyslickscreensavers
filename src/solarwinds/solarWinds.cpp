@@ -391,7 +391,7 @@ void setDefaults(int which){
 		s.dEmitterspeed = 15;
 		s.dParticlespeed = 10;
 		s.dBlur = 40;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS2:  // Cosmic Strings
 		s.dWinds = 1;
@@ -403,7 +403,7 @@ void setDefaults(int which){
 		s.dEmitterspeed = 10;
 		s.dParticlespeed = 10;
 		s.dBlur = 10;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS3:  // Cold Pricklies
 		s.dWinds = 1;
@@ -415,7 +415,7 @@ void setDefaults(int which){
 		s.dEmitterspeed = 100;
 		s.dParticlespeed = 15;
 		s.dBlur = 70;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS4:  // Space Fur
 		s.dWinds = 2;
@@ -427,7 +427,7 @@ void setDefaults(int which){
 		s.dEmitterspeed = 15;
 		s.dParticlespeed = 10;
 		s.dBlur = 0;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS5:  // Jiggly
 		s.dWinds = 1;
@@ -439,7 +439,7 @@ void setDefaults(int which){
 		s.dEmitterspeed = 20;
 		s.dParticlespeed = 4;
 		s.dBlur = 50;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS6:  // Undertow
 		s.dWinds = 1;
@@ -451,7 +451,7 @@ void setDefaults(int which){
 		s.dEmitterspeed = 1;
 		s.dParticlespeed = 100;
 		s.dBlur = 50;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 	}
 }
 

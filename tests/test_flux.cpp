@@ -9,6 +9,9 @@
 
 #include "support/saver_test_common.h"
 
+// For dFrameRateLimit and registryPath, which the framework declares.
+#include <rsWin32Saver/rsWin32Saver.h>
+
 #include <array>
 
 #include "resource.h"
@@ -335,4 +338,10 @@ TEST(FluxDialogs, EveryPresetButtonRestoresItsPreset) {
 
         EXPECT_EQ(dFluxes, expected) << "preset button " << button;
     }
+}
+
+TEST(FluxDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    dFrameRateLimit = 144;
+    setDefaults(DEFAULTS1);
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
 }

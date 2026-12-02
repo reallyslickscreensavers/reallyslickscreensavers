@@ -267,9 +267,10 @@ TEST(SaverSettings, TableCoversEverySaversSettingCount) {
 }
 
 // One default for every saver, so an idle machine is never asked to render
-// flat out. starfield names it again because its settings header also feeds a
-// dialog; this is what keeps the copies from drifting.
+// flat out. cyclone and starfield name it again because their settings headers
+// also feed a dialog; this is what keeps the copies from drifting.
 TEST(SaverSettings, EverySaverSharesOneDefaultFrameRateLimit) {
     EXPECT_EQ(rssaver::kDefaultFrameRateLimit, 30u);
+    EXPECT_EQ(cycloneSettings::kDefaultFrameRate, (int)rssaver::kDefaultFrameRateLimit);
     EXPECT_EQ(starfieldSettings::kDefaultFrameRate, (int)rssaver::kDefaultFrameRateLimit);
 }

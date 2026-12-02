@@ -529,7 +529,7 @@ void setDefaults(int which){
 		dWind = 20;
 		dInstability = 20;
 		dBlur = 0;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS2:  // Hypnotic
 		dFluxes = 2;
@@ -543,7 +543,7 @@ void setDefaults(int which){
 		dWind = 40;
 		dInstability = 10;
 		dBlur = 30;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS3:  // Insane
 		dFluxes = 4;
@@ -557,7 +557,7 @@ void setDefaults(int which){
 		dWind = 40;
 		dInstability = 100;
 		dBlur = 10;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS4:  // Sparklers
 		dFluxes = 3;
@@ -572,7 +572,7 @@ void setDefaults(int which){
 		dWind = 20;
 		dInstability = 30;
 		dBlur = 0;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS5:  // Paradigm
 		dFluxes = 1;
@@ -586,7 +586,7 @@ void setDefaults(int which){
 		dWind = 10;
 		dInstability = 5;
 		dBlur = 10;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 		break;
 	case DEFAULTS6:  // Galactic
 		dFluxes = 3;
@@ -600,7 +600,7 @@ void setDefaults(int which){
 		dWind = 0;
 		dInstability = 5;
 		dBlur = 0;
-		dFrameRateLimit = 60;
+		dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 	}
 }
 
