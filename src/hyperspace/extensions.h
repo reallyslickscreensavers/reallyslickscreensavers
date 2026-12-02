@@ -41,10 +41,12 @@ extern PFNGLLINKPROGRAMARBPROC glLinkProgramARB;
 extern PFNGLUSEPROGRAMOBJECTARBPROC glUseProgramObjectARB;
 extern PFNGLGETUNIFORMLOCATIONARBPROC glGetUniformLocationARB;
 extern PFNGLUNIFORM1IARBPROC glUniform1iARB;
-extern PFNGLGETOBJECTPARAMETERIVARBPROC glGetObjectParameterivARB;
 
 
 int initExtensions();
+
+// Resolves one extension entry point by name, NULL if the driver has none.
+void* getProcAddr(char* name);
 
 
 #endif
