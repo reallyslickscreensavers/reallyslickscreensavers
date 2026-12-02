@@ -106,6 +106,7 @@ protected:
         numAnimTexFrames = 20;
         frameTime = 0.0f;
         glstub::setExtensionString(nullptr);
+        glstub::setShadersBuild(true);
     }
 };
 
@@ -490,6 +491,26 @@ TEST(HyperspaceDialogs, ConfigureDialogRestoresDefaults) {
     screenSaverConfigureDialog(nullptr, WM_COMMAND, DEFAULTS, 0);
 
     EXPECT_EQ(dStars, defaultStars);
+}
+
+TEST_F(Hyperspace, DropsShadersWhenTheDriverRejectsThem) {
+    // The extensions are all there, so initExtensions succeeds, but the
+    // shaders do not compile. hyperspace used not to ask: it kept two programs
+    // that never linked and selected them every frame. It now takes the same
+    // non-shader path as a driver with no extensions at all.
+    stop();
+    glstub::setShadersBuild(false);
+    start();
+    EXPECT_EQ(dShaders, 0);
+
+    frameTime = kFrameSeconds;
+    draw();
+
+    EXPECT_GT(countPrimitives(GL_TRIANGLE_STRIP), 0);
+    EXPECT_EQ(glstub::trace().countCalls("glUseProgramObjectARB"), 0);
+    EXPECT_EQ(glstub::trace().countCalls("glActiveTextureARB"), 0);
+    EXPECT_TRUE(savertest::MatrixStackBalanced());
+    EXPECT_TRUE(savertest::PrimitivesPaired());
 }
 
 // --- stars -----------------------------------------------------------------

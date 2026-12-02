@@ -33,6 +33,7 @@ PFNGLLINKPROGRAMARBPROC glLinkProgramARB;
 PFNGLUSEPROGRAMOBJECTARBPROC glUseProgramObjectARB;
 PFNGLGETUNIFORMLOCATIONARBPROC glGetUniformLocationARB;
 PFNGLUNIFORM1IARBPROC glUniform1iARB;
+PFNGLGETOBJECTPARAMETERIVARBPROC glGetObjectParameterivARB;
 
 
 
@@ -89,6 +90,11 @@ int initExtensions(){
 		glUseProgramObjectARB = (PFNGLUSEPROGRAMOBJECTARBPROC)getProcAddr("glUseProgramObjectARB");
 		glGetUniformLocationARB = (PFNGLGETUNIFORMLOCATIONARBPROC)getProcAddr("glGetUniformLocationARB");
 		glUniform1iARB = (PFNGLUNIFORM1IARBPROC)getProcAddr("glUniform1iARB");
+		glGetObjectParameterivARB = (PFNGLGETOBJECTPARAMETERIVARBPROC)getProcAddr("glGetObjectParameterivARB");
+		// Part of GL_ARB_shader_objects, so it should always resolve; without
+		// it there is no way to tell whether a shader built, so no shaders.
+		if(!glGetObjectParameterivARB)
+			return 0;
 		return 1;
 	}
 
