@@ -20,6 +20,8 @@
 // includes this alongside resource.h already, so the two agree on macros.
 #include "particle.h"
 
+#include "support/al_stub.h"
+
 #include "resource.h"
 #include "skyrocketSettings.h"
 
@@ -681,6 +683,22 @@ TEST_F(Skyrocket, RunsWithoutASoundEngine) {
     stop();
     dSound = 0;
     start();
+    EXPECT_NO_FATAL_FAILURE(draw());
+    EXPECT_GT(glstub::trace().totalVertices(), 0u);
+}
+
+TEST_F(Skyrocket, RunsSilentlyWhenOpenALIsMissing) {
+    // Sound is asked for but OpenAL32.dll is not installed, which is most
+    // machines: the saver must start anyway and simply never build an engine
+    // (Task 25 in docs/MAINTENANCE.md). Must stay above the next case for the
+    // reason given there - it reads soundengine.
+    stop();
+    dSound = 100;
+    alstub::setAvailable(false);
+    start();
+    alstub::setAvailable(true);
+
+    EXPECT_EQ(soundengine, nullptr);
     EXPECT_NO_FATAL_FAILURE(draw());
     EXPECT_GT(glstub::trace().totalVertices(), 0u);
 }

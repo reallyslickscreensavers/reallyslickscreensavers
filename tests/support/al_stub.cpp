@@ -22,6 +22,8 @@
  * all the engine checks before deciding it initialised successfully.
  */
 
+#include "al_stub.h"
+
 #include <al.h>
 #include <alc.h>
 
@@ -84,3 +86,21 @@ void AL_APIENTRY alSourcefv(ALuint, ALenum, const ALfloat*) { /* intentionally e
 void AL_APIENTRY alSourcei(ALuint, ALenum, ALint) { /* intentionally empty */ }
 
 }  // extern "C"
+
+// skyrocket's own question, declared in soundEngine.h and answered in the
+// shipped saver by openalProbe.cpp, which the tests do not compile. A
+// function-local static rather than a namespace-scope flag, so there is no
+// mutable global here (cpp:S5421).
+namespace {
+
+bool& available()
+{
+	static bool value = true;
+	return value;
+}
+
+}  // namespace
+
+void alstub::setAvailable(bool value) { available() = value; }
+
+bool openALAvailable() { return available(); }

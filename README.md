@@ -10,9 +10,18 @@ Contact information is available on the original author's website.
 
 # Dependencies
 
-* [OpenAL](http://www.openal.org) — required for **Skyrocket**.
+* [OpenAL](https://www.openal.org) — optional, gives **Skyrocket** its sound. See [Sound in Skyrocket](#sound-in-skyrocket).
 * [FreeGLUT](http://freeglut.sourceforge.net) — required for **ImplicitDemo**
 * [Inno Setup](http://www.jrsoftware.org/isinfo.php) — required to build installer executable.
+
+# Sound in Skyrocket
+
+Skyrocket plays its launches and explosions through OpenAL, which is not part of Windows. Without it Skyrocket runs normally but silently, and the Sound slider in its settings is greyed out. To get sound, install a **32-bit** OpenAL — the savers are 32-bit programs, so that is the one needed even on 64-bit Windows:
+
+* **Creative's OpenAL 1.1 installer.** Download the *OpenAL 1.1 Windows Installer* from the [OpenAL downloads page](https://www.openal.org/downloads/), unzip it and run `oalinst.exe`. It installs both the 32-bit and the 64-bit library.
+* **[OpenAL Soft](https://openal-soft.org/)**, the maintained open-source implementation. Download its Windows binaries and copy `bin\Win32\soft_oal.dll`, renamed to `OpenAL32.dll`, into the folder Windows loads 32-bit system libraries from: `C:\Windows\SysWOW64` on 64-bit Windows, `C:\Windows\System32` on 32-bit Windows. Used this way it replaces any other OpenAL installed on the machine; its own `readme.txt` describes the alternatives.
+
+Sound starts working the next time the saver runs; nothing needs reinstalling.
 
 # Changes
 

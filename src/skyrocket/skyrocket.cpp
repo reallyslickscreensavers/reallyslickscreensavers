@@ -954,7 +954,8 @@ void initSaver(HWND hwnd){
 		initSmoke();
 	theWorld = new World;
 	initShockwave();
-	if(dSound)
+	// Sound is optional: without OpenAL32.dll the saver runs silently.
+	if(dSound && openALAvailable())
 		soundengine = new SoundEngine(hwnd, float(dSound) * 0.01f);
 
 	//init_overlay();
@@ -1182,6 +1183,9 @@ void initControls(HWND hdlg){
 	SendDlgItemMessage(hdlg, SOUND, TBM_SETPAGESIZE, 0, LPARAM(5));
 	sprintf_s(cval, "%d", dSound);
 	SendDlgItemMessage(hdlg, SOUNDTEXT, WM_SETTEXT, 0, LPARAM(cval));
+	// Greyed out, with the stored value left alone, when there is no OpenAL
+	// to play it through.
+	EnableWindow(GetDlgItem(hdlg, SOUND), openALAvailable());
 
 	CheckDlgButton(hdlg, MOON, dMoon);
 

@@ -45,9 +45,16 @@ static float reference_distance[NUM_BUFFERS] =
 
 
 SoundEngine::SoundEngine(HWND hwnd, float volume){
+	// Both stay NULL unless everything below succeeds; update() and the
+	// destructor test them, so a machine with OpenAL but no usable sound
+	// device runs silently.
+	device = NULL;
+	context = NULL;
+
 	// Open device
 	device = alcOpenDevice((ALCchar*)"Generic Software");  // might work if NULL doesn't due to sound driver problems
- 	//device = alcOpenDevice(NULL);  // default device
+	if(device == NULL)
+		device = alcOpenDevice(NULL);  // default device, for implementations without that name
 	if(device == NULL)
 		return;
 	// Create context
@@ -84,12 +91,17 @@ SoundEngine::SoundEngine(HWND hwnd, float volume){
 
 
 SoundEngine::~SoundEngine(){
-	alDeleteBuffers(NUM_BUFFERS, buffers);
-	alDeleteSources(NUM_SOURCES, sources);
-	//Release context
-	alcDestroyContext(context);
+	// The buffers and sources only exist if the constructor got as far as a
+	// context.
+	if(context != NULL){
+		alDeleteBuffers(NUM_BUFFERS, buffers);
+		alDeleteSources(NUM_SOURCES, sources);
+		//Release context
+		alcDestroyContext(context);
+	}
 	//Close device
-	alcCloseDevice(device);
+	if(device != NULL)
+		alcCloseDevice(device);
 }
 
 
