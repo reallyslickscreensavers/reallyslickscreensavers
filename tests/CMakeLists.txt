@@ -78,6 +78,14 @@ add_test(NAME ModuleGlobalsEncapsulated
                  -DREPO_ROOT=${REPO_ROOT}
                  -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/check-module-globals.cmake)
 
+# Each saver detaches and deletes its GL context before releasing the window's
+# device context. ReleaseDC is not a GL call, so the recording stub cannot see
+# the order; this reads it from the source instead.
+add_test(NAME TeardownOrder
+         COMMAND ${CMAKE_COMMAND}
+                 -DREPO_ROOT=${REPO_ROOT}
+                 -P ${CMAKE_CURRENT_SOURCE_DIR}/tools/check-teardown-order.cmake)
+
 # ---------------------------------------------------------------------------
 # Saver test harness
 # ---------------------------------------------------------------------------

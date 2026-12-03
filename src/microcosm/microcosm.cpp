@@ -1189,9 +1189,11 @@ void cleanUp(HWND hwnd){
 	gEasterEggTime = 0.0f;
 
 	// Kill device context
-	ReleaseDC(hwnd, hdc);
 	wglMakeCurrent(NULL, NULL);
 	wglDeleteContext(hglrc);
+	// The context goes before the device context it is current on, not
+	// after: the DC must still be valid when the context is detached.
+	ReleaseDC(hwnd, hdc);
 }
 
 
