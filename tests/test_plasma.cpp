@@ -55,6 +55,23 @@ std::vector<savertest::RangedSetting> declaredRanges() {
 
 }  // namespace
 
+// --- the state struct ------------------------------------------------------
+
+// State is stored whole in the executable, so the 32 MB of working arrays have
+// to stay in plasmaState::Buffers. With them inside State, plasma.scr was
+// 34 MB instead of 270 KB.
+TEST(PlasmaState, KeepsTheWorkingArraysOutOfTheStruct) {
+    EXPECT_LT(sizeof(plasmaState::State), 4096u);
+    EXPECT_EQ(sizeof(plasmaState::Buffers),
+              sizeof(float) * plasmaState::kTexSize * plasmaState::kTexSize * 8);
+
+    // The references reach the one shared set of buffers, at full size.
+    EXPECT_EQ(&state().position, &plasmaState::buffers().position);
+    EXPECT_EQ(&state().plasma, &plasmaState::buffers().plasma);
+    EXPECT_EQ(&state().plasmamap, &plasmaState::buffers().plasmamap);
+    EXPECT_EQ(sizeof(state().plasmamap), sizeof(plasmaState::TextureMap));
+}
+
 // --- the harness itself ----------------------------------------------------
 
 TEST(PlasmaHarness, SaverBodyWasActuallyCompiled) {

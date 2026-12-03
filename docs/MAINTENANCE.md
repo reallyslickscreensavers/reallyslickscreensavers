@@ -1298,8 +1298,12 @@ measures.
 - **`auto& s = state();`, hoisted once per function, never inside a loop.** The
   thread-safe-static guard is one atomic load per call.
 - **It is `auto&`, never `auto`.** The deleted copy constructor turns a dropped ampersand
-  into a compile error rather than a silent copy whose writes go nowhere. For `plasma` that
-  copy would be about 32 MB.
+  into a compile error rather than a silent copy whose writes go nowhere.
+- **Keep large arrays out of the state struct.** A struct with any member that starts
+  non-zero is stored whole in the executable, so `plasma`'s 32 MB of working arrays inside
+  `State` made `plasma.scr` 34 MB instead of 270 KB. They now live in a separate
+  `plasmaState::Buffers` with no initialisers, which `State` holds by reference; a
+  `static_assert` on `sizeof(State)` guards it.
 - **Guard the statistics overlay's text writer, in that saver's own migration PR.** Where
   `textwriter` is created in `initSaver`, write `if(kStatistics && s.textwriter)`. The struct's
   explicit `= nullptr` makes a null provable that the old uninitialised global hid, and

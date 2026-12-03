@@ -54,6 +54,11 @@
 LPCTSTR registryPath = ("Software\\Really Slick\\Plasma");
 #endif
 
+plasmaState::Buffers& plasmaState::buffers(){
+	static Buffers b;
+	return b;
+}
+
 plasmaState::State& plasmaState::state(){
 	static State s;
 	return s;
