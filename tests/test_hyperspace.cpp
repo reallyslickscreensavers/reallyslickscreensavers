@@ -422,6 +422,10 @@ TEST_F(Hyperspace, BuildsItsCausticTexturesOnTheFirstFrame) {
     EXPECT_EQ(glstub::trace().countCalls("glReadPixels"), numAnimTexFrames);
     EXPECT_GE(glstub::trace().countCalls("gluBuild2DMipmaps"), numAnimTexFrames);
     EXPECT_GT(glstub::trace().texturesGenerated, 0);
+
+    // The build is never presented: the one swap is the frame itself. Swapping
+    // per texture showed each one as a square in the corner during startup.
+    EXPECT_EQ(glstub::trace().countCalls("wglSwapLayerBuffers"), 1);
 }
 
 // --- framework entry points ------------------------------------------------
