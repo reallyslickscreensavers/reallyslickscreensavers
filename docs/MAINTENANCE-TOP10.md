@@ -31,9 +31,9 @@ against the current tree on 2026-08-19. Check items off as they land.
        widths — `src/fieldlines/fieldlines.cpp:237-250` — closed each
        per-segment strip before opening the next; field lines now visibly
        thin as they recede instead of drawing at one uniform width
-5. [ ] **Task 25** — `skyrocket` won't start without `OpenAL32.dll` —
-       `src/skyrocket/skyrocket.vcxproj`; needs `LoadLibrary`-based lazy load
-       or a shipped redistributable
+5. [x] **Task 25** — `skyrocket` won't start without `OpenAL32.dll` —
+       `src/skyrocket/skyrocket.vcxproj` now delay-loads it and
+       `openALAvailable()` gates the `SoundEngine`, so it runs silently
 6. [x] **Task 2 remainder** — deleted `MinimalRebuild` (13 files) and Debug
        `LinkTimeCodeGeneration` (9 files)
 7. [x] **Task 3** — declared C++17 explicitly in 13 `.vcxproj`

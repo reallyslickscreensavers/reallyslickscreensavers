@@ -66,7 +66,8 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>comctl32.lib;winmm.lib;Opengl32.lib;glu32.lib;OpenAL32.lib;rsWin32Saverd.lib;rsMathd.lib;rsTextd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comctl32.lib;winmm.lib;Opengl32.lib;glu32.lib;OpenAL32.lib;delayimp.lib;rsWin32Saverd.lib;rsMathd.lib;rsTextd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <DelayLoadDLLs>OpenAL32.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
       <AdditionalLibraryDirectories>$(OutDir);../../3rdparty/openal/libs/win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -100,7 +101,8 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
     </ClCompile>
     <Link>
-      <AdditionalDependencies>comctl32.lib;winmm.lib;Opengl32.lib;glu32.lib;OpenAL32.lib;rsWin32Saver.lib;rsMath.lib;rsText.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>comctl32.lib;winmm.lib;Opengl32.lib;glu32.lib;OpenAL32.lib;delayimp.lib;rsWin32Saver.lib;rsMath.lib;rsText.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <DelayLoadDLLs>OpenAL32.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <OutputFile>$(OutDir)$(TargetName)$(TargetExt)</OutputFile>
       <AdditionalLibraryDirectories>$(OutDir);../../3rdparty/openal/libs/win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -123,6 +125,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="flare.cpp" />
+    <ClCompile Include="openalProbe.cpp" />
     <ClCompile Include="particle.cpp" />
     <ClCompile Include="shockwave.cpp" />
     <ClCompile Include="skyrocket.cpp" />

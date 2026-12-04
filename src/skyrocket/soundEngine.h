@@ -48,6 +48,12 @@
 
 
 
+// True when OpenAL32.dll can be loaded. Nothing may construct a SoundEngine,
+// or call any al* or alc* function, unless this has returned true.
+bool openALAvailable();
+
+
+
 class SoundEngine{
 public:
 	ALCcontext* context;

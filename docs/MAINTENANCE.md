@@ -202,7 +202,7 @@ simulating anything at all before assuming its length is earning something.
 | **22** | **`lattice` disabled texture generation it never enabled** | **new, done** |
 | **23** | **`lattice` carried a dead frustum-culling block with two invalid GL calls** | **new, done** |
 | **24** | **Three savers deviate from the entry-point contract** | **new, open** |
-| **25** | **`skyrocket` will not start without `OpenAL32.dll`** | **new, open** |
+| **25** | **`skyrocket` will not start without `OpenAL32.dll`** | **new, done** |
 | **26** | **`microcosm` appends 55 gizmos on every `initSaver`; the clear is commented out** | **new, open** |
 | **27** | **`skyrocket` has two more restart-unsafe statics (dangling `soundengine`, stale `rocketTimeConst`)** | **new, open** |
 
@@ -238,10 +238,9 @@ the guide here — see the note at the end of this section.
    strip before the next one opens. This changes rendered output — field lines
    now thin as they recede instead of drawing at one uniform width — while
    constant-width mode is unchanged.
-3. **Task 25.** `skyrocket` will not start on a machine without OpenAL
-   installed. Not a memory bug, but it is the only item on this list that makes a
-   saver completely unusable for a real user, and shipping the redistributable is
-   a packaging change rather than a code one.
+3. **Task 25 — DONE.** `skyrocket` used not to start on a machine without
+   OpenAL installed. It now starts and runs silently there; `README.md` says
+   where to get OpenAL for anyone who wants the sound.
 
 ## Second — cheap, mechanical, high value per minute
 
@@ -1199,7 +1198,7 @@ these savers ever got a shared header.
 The harness works around all three with one-line shims in the test files rather
 than touching saver source, so nothing depends on this being fixed.
 
-## Task 25 · `skyrocket` will not start without `OpenAL32.dll` — OPEN
+## Task 25 · `skyrocket` will not start without `OpenAL32.dll` — DONE
 
 `skyrocket.vcxproj` links `OpenAL32.lib` as a normal import, so the DLL is a
 load-time dependency of the executable. On a machine without OpenAL installed —
@@ -1220,6 +1219,31 @@ the redistributable in `bin\`.
 Not found by the harness — the tests link `tests/support/al_stub.cpp` instead and
 so never touch the real DLL, which is exactly why this needed a manual run to
 catch.
+
+**Fixed** without resolving the entry points by hand: `skyrocket.vcxproj` now
+links `OpenAL32.dll` with `/DELAYLOAD`, so the import is bound by the first call
+into it rather than by the loader, and `openALAvailable()`
+(`src/skyrocket/openalProbe.cpp`) asks `LoadLibrary` whether the DLL is there.
+`initSaver` builds a `SoundEngine` only when it is, and every use of the engine
+already sat behind `if(soundengine)`, so on a machine without OpenAL no `al*`
+function is ever called and the saver runs silently. The config dialog greys
+out the Sound slider there and leaves the stored value alone.
+
+The probe is a translation unit of its own because the tests cannot use it:
+they link the stub, not the DLL, so `al_stub.cpp` answers `openALAvailable()`
+itself — yes by default, switchable through `alstub::setAvailable`. Pinned by
+`Skyrocket.RunsSilentlyWhenOpenALIsMissing`.
+
+Two neighbouring holes in `SoundEngine` closed with it, both the same "no usable
+sound" case: its constructor returned early on a failed `alcOpenDevice` leaving
+`context` uninitialised, which the destructor then passed to
+`alcDestroyContext`; and it only ever asked for the device named
+`"Generic Software"`, which is Creative's name, so it now falls back to the
+default device when that one does not exist.
+
+**Still needs a manual run**, for the same reason the defect did: confirm on
+Windows that `bin\skyrocket.exe /x` no longer returns `-1073741515` without
+OpenAL installed, and that sound still plays with it.
 
 ---
 

@@ -24,6 +24,9 @@
     <ClCompile Include="shockwave.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="openalProbe.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="skyrocket.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
