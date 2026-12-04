@@ -10,6 +10,9 @@
 
 #include "support/saver_test_common.h"
 
+// For dFrameRateLimit and registryPath, which the framework declares.
+#include <rsWin32Saver/rsWin32Saver.h>
+
 #include <limits>
 #include <vector>
 
@@ -292,4 +295,10 @@ TEST(StarfieldDialogs, ConfigureDialogRestoresDefaults) {
     screenSaverConfigureDialog(nullptr, WM_COMMAND, DEFAULTS, 0);
 
     EXPECT_EQ(state().dNumStars, defaultStars);
+}
+
+TEST(StarfieldDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    dFrameRateLimit = 144;
+    setDefaults();
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
 }

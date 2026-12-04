@@ -7,6 +7,9 @@
 
 #include "support/saver_test_common.h"
 
+// For dFrameRateLimit and registryPath, which the framework declares.
+#include <rsWin32Saver/rsWin32Saver.h>
+
 #include <array>
 
 #include "resource.h"
@@ -281,4 +284,10 @@ TEST(SolarWindsDialogs, EachPresetButtonAppliesItsPreset) {
 
     screenSaverConfigureDialog(nullptr, WM_COMMAND, DEFAULTS1, 0);
     EXPECT_EQ(state().dEmitters, regularEmitters) << "and Regular must put them back";
+}
+
+TEST(SolarWindsDefaults, FrameRateLimitStartsAtTheSharedDefault) {
+    dFrameRateLimit = 144;
+    setDefaults(DEFAULTS1);
+    EXPECT_EQ(dFrameRateLimit, rssaver::kDefaultFrameRateLimit);
 }

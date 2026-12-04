@@ -260,6 +260,18 @@ inline ::testing::AssertionResult SettingsWithinDeclaredRanges(
     return bad ? failure : ::testing::AssertionSuccess();
 }
 
+// Whether this machine has stored settings for the saver under test. A
+// readRegistry that finds none returns right after applying its defaults, so a
+// test of those defaults is only meaningful - and only repeatable - when this
+// is false, which it always is on a fresh CI runner.
+inline bool StoredSettingsExist(LPCTSTR path) {
+    HKEY key;
+    if (RegOpenKeyEx(HKEY_CURRENT_USER, path, 0, KEY_READ, &key) != ERROR_SUCCESS)
+        return false;
+    RegCloseKey(key);
+    return true;
+}
+
 }  // namespace savertest
 
 #endif

@@ -899,6 +899,7 @@ void setDefaults(){
 	dCameraspeed = 10;
 	dSurface = 1;
 	dBlur = 10;
+	dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 }
 
 

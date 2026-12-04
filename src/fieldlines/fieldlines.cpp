@@ -392,6 +392,7 @@ void setDefaults(){
 	dSpeed = 10;
 	dConstwidth = FALSE;
 	dElectric = FALSE;
+	dFrameRateLimit = rssaver::kDefaultFrameRateLimit;
 }
 
 
