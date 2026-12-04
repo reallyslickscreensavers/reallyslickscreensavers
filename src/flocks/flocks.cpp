@@ -438,7 +438,7 @@ void reshape(int width, int height){
 	glViewport(0, 0, width, height);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	aspectRatio = float(width) / float(height);
+	aspectRatio = rssaver::windowAspectRatio(width, height);
 	gluPerspective(50.0, aspectRatio, 0.1, 2000.0);
 	glMatrixMode(GL_MODELVIEW);
 	

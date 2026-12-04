@@ -936,7 +936,7 @@ void initSaver(HWND hwnd){
 	glGetIntegerv(GL_VIEWPORT, viewport);
 
 	glViewport(0, 0, rect.right, rect.bottom);
-	aspectRatio = float(rect.right) / float(rect.bottom);
+	aspectRatio = rssaver::windowAspectRatio(rect.right, rect.bottom);
 	gFov = 60.0;
 	reshape();
 

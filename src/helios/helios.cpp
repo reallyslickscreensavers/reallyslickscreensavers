@@ -765,7 +765,7 @@ void doSaver(HWND hwnd){
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	aspectRatio = float(rect.right) / float(rect.bottom);
+	aspectRatio = rssaver::windowAspectRatio(rect.right, rect.bottom);
 	gluPerspective(60.0, aspectRatio, 0.1, 10000.0);
 
 	glDisable(GL_DEPTH_TEST);

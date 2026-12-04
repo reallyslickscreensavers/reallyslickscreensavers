@@ -481,12 +481,12 @@ void initSaver(HWND hwnd){
 	viewport[2] = rect.right - rect.left;
 	viewport[3] = rect.bottom - rect.top;
 	glViewport(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
-	aspectRatio = float(rect.right) / float(rect.bottom);
+	aspectRatio = rssaver::windowAspectRatio(rect.right, rect.bottom);
 
 	// setup regular drawing area just in case feedback isn't used
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluPerspective(20.0, float(rect.right) / float(rect.bottom), 0.01, 20);
+	gluPerspective(20.0, aspectRatio, 0.01, 20);
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
 	glTranslatef(0.0, 0.0, -5.0);

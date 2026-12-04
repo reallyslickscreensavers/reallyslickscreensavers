@@ -629,7 +629,7 @@ void reshape(int width, int height){
 	glViewport(0, 0, width, height);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	aspectRatio = float(width) / float(height);
+	aspectRatio = rssaver::windowAspectRatio(width, height);
 	gluPerspective(100.0, aspectRatio, 0.01, 200.0);
 	glMatrixMode(GL_MODELVIEW);
 }
@@ -647,7 +647,7 @@ void initSaver(HWND hwnd){
 	GetClientRect(hwnd, &rect);
 	wglMakeCurrent(hdc, hglrc);
 	glViewport(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top);
-	aspectRatio = float(rect.right) / float(rect.bottom);
+	aspectRatio = rssaver::windowAspectRatio(rect.right, rect.bottom);
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
