@@ -23,10 +23,17 @@
 // (Task 6 in docs/MAINTENANCE.md, SonarCloud cpp:S5421). The rationale lives in
 // that document; src/starfield/starfieldState.h is the worked example.
 //
-// Plasma is the reason the copy constructor is deleted rather than merely
-// discouraged: this struct is about 32 MB, so "auto s = state()" instead of
-// "auto& s = state()" would copy that on every call while quietly dropping
-// every write. Deleting the copy makes it a compile error.
+// The copy constructor is deleted so that "auto s = state()" instead of
+// "auto& s = state()" is a compile error rather than a copy whose writes go
+// nowhere.
+//
+// Plasma's three working arrays come to about 32 MB and live in their own
+// struct, Buffers, which State only refers to. They must not sit in State
+// itself: State has members that start non-zero, so the compiler stores an
+// image of the whole object in the executable, and with the arrays inside
+// that image plasma.scr grew from 270 KB to 34 MB. Buffers has no initialiser
+// anywhere, so it is plain zero-initialised storage that takes no room in the
+// file and no memory until a page is first written.
 
 #ifndef PLASMA_STATE_H
 #define PLASMA_STATE_H
@@ -41,6 +48,21 @@ namespace plasmaState {
 
 constexpr int kNumConsts = 18;
 constexpr int kTexSize = 1024;
+
+using PositionGrid = float[kTexSize][kTexSize][2];
+using ColorGrid = float[kTexSize][kTexSize][3];
+using TextureMap = float[kTexSize * kTexSize * 3];
+
+// Keep this free of initialisers, constructors and anything else that would
+// stop it being zero-initialised storage; see the note at the top of the file.
+struct Buffers {
+	PositionGrid position;
+	ColorGrid plasma;
+	TextureMap plasmamap;
+};
+
+// Defined in plasma.cpp, next to state().
+Buffers& buffers();
 
 struct State {
 	State() = default;
@@ -60,13 +82,11 @@ struct State {
 	float ct[kNumConsts] = {};  // temporary value of constant
 	float cv[kNumConsts] = {};  // velocity of constant
 
-	// The three big arrays carry no initialiser on purpose. A static object is
-	// zero-initialised before any constructor runs, which is exactly what these
-	// were as globals; writing "= {}" here would instead emit a 32 MB store on
-	// the first call to state().
-	float position[kTexSize][kTexSize][2];
-	float plasma[kTexSize][kTexSize][3];
-	float plasmamap[kTexSize * kTexSize * 3];
+	// The three big arrays, by reference so that they index exactly as they
+	// did as members while their storage stays out of this struct.
+	PositionGrid& position = buffers().position;
+	ColorGrid& plasma = buffers().plasma;
+	TextureMap& plasmamap = buffers().plasmamap;
 
 	unsigned int tex = 0;
 	int plasmasize = 64;
@@ -86,6 +106,10 @@ struct State {
 // Defined in plasma.cpp. External linkage on purpose: the test suite reaches
 // the saver's state through this rather than declaring externs of its own.
 State& state();
+
+// The guard for the note at the top of the file: State is built into the
+// executable byte for byte, so it has to stay small.
+static_assert(sizeof(State) < 4096, "plasmaState::State must not hold the working arrays");
 
 }  // namespace plasmaState
 
