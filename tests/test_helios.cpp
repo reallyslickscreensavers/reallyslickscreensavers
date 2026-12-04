@@ -298,6 +298,16 @@ TEST_F(Helios, RestartWithFewerSpheresRebuildsTheSurface) {
         << "the mesh is rebuilt at the smaller sphere count";
 }
 
+TEST_F(Helios, StartsBothBuffersBlack) {
+    // The blur path never clears, so the first blurred frames used to be drawn
+    // over whatever the driver handed over in each buffer. Setup now clears
+    // one buffer, swaps, and clears the other.
+    stop();
+    startCapturingSetup();
+    EXPECT_EQ(glstub::trace().countCalls("glClear"), 2);
+    EXPECT_EQ(glstub::trace().countCalls("wglSwapLayerBuffers"), 1);
+}
+
 TEST_F(Helios, BlurDrawsTheFadingQuadInsteadOfClearing) {
     // With dBlur the frame is dimmed by drawing a translucent screen-filling
     // strip in an ortho projection rather than clearing (helios.cpp:602-620).

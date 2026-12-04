@@ -774,6 +774,14 @@ void doSaver(HWND hwnd){
 
 	glEnable(GL_NORMALIZE);
 
+	// With blur on, draw() never clears: it dims whatever the last frame left
+	// and draws over it. Nothing has drawn yet, so give both buffers a known
+	// black start rather than whatever the driver handed over.
+	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+	glClear(GL_COLOR_BUFFER_BIT);
+	wglSwapLayerBuffers(hdc, WGL_SWAP_MAIN_PLANE);
+	glClear(GL_COLOR_BUFFER_BIT);
+
 	// Clear the buffers and test for type of buffer swapping
 	/*glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT);
