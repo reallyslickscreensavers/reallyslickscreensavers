@@ -702,7 +702,7 @@ void initSaver(HWND hwnd){
 
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	aspectRatio = float(rect.right) / float(rect.bottom);
+	aspectRatio = rssaver::windowAspectRatio(rect.right, rect.bottom);
 	float mat[16] = {cosf(float(dFov) * 0.5f * D2R) / sinf(float(dFov) * 0.5f * D2R), 0.0f, 0.0f, 0.0f,
 		0.0f, 0.0, 0.0f, 0.0f,
 		0.0f, 0.0f, -1.0f - 0.02f / float(dDepth), -1.0f,

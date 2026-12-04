@@ -487,7 +487,7 @@ void handleCommandLine(int argc, char* argv[]){
 
 void reshape(int width, int height){
 	glViewport(0, 0, width, height);
-	aspectRatio = float(width) / float(height);
+	aspectRatio = rssaver::windowAspectRatio(width, height);
 
 	xsize = width;
 	ysize = height;

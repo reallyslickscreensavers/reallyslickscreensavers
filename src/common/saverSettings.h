@@ -51,6 +51,14 @@ constexpr int clampIntToRange(int v, Range r) {
     return v;
 }
 
+// Width over height for the projection, from a client rectangle. A window can
+// report zero for either - a preview host that has not been sized yet, or a
+// minimised one - and the plain division then hands the projection infinity
+// or NaN. Each dimension counts as at least one pixel.
+constexpr float windowAspectRatio(int width, int height) {
+    return float(width < 1 ? 1 : width) / float(height < 1 ? 1 : height);
+}
+
 }  // namespace rssaver
 
 #endif

@@ -902,7 +902,7 @@ void handleCommandLine(int argc, char* argv[]){
 
 void reshape(int width, int height){
 	glViewport(0, 0, width, height);
-	aspectRatio = float(width) / float(height);
+	aspectRatio = rssaver::windowAspectRatio(width, height);
 
 	// calculate fov and set up projection matrix
 	const float fov = dFov * RS_DEG2RAD;
