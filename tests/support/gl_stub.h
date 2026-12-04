@@ -100,6 +100,12 @@ void setExtensionString(const char* extensions);
 // extension string, this models context capability and is not reset by reset().
 void setSwapControlAvailable(bool available);
 
+// What glGetObjectParameterivARB reports for a compile or link status. True by
+// default, as on any driver that accepts the savers' shaders; false models one
+// that advertises GL_ARB_shader_objects and then rejects them. Context
+// capability again, so not reset by reset().
+void setShadersBuild(bool build);
+
 // True when every recorded primitive has a vertex count legal for its mode:
 // GL_TRIANGLES divisible by 3, GL_QUADS by 4, GL_LINES by 2, and so on.
 // Reports the first offender in `why` when it fails.

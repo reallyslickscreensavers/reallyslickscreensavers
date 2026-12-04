@@ -21,7 +21,6 @@
 
 #ifdef WIN32
 	#include <windows.h>
-	extern HDC hdc;
 #endif
 #ifdef RS_XSCREENSAVER
 #include <rsXScreenSaver/rsXScreenSaver.h>
@@ -203,13 +202,10 @@ causticTextures::causticTextures(int keys, int frames, int res, int size, float 
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 		gluBuild2DMipmaps(GL_TEXTURE_2D, 3, texSize, texSize, GL_RGB,
 			GL_UNSIGNED_BYTE, bitmap);
-		
-#ifdef WIN32
-		wglSwapLayerBuffers(hdc, WGL_SWAP_MAIN_PLANE);
-#endif
-#ifdef RS_XSCREENSAVER
-		glXSwapBuffers(xdisplay, xwindow);
-#endif
+
+		// No buffer swap here. The texture is drawn only to be read back, and
+		// presenting it flashed a small square in the corner of the screen for
+		// every frame of the animation while the saver started.
 	}
 
 	// restore matrix stack

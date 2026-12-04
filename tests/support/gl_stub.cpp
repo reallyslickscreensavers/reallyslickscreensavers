@@ -358,6 +358,17 @@ void setSwapControlAvailable(bool available)
 	swapControlAvailableStorage() = available;
 }
 
+bool& shadersBuildStorage()
+{
+	static bool build = true;
+	return build;
+}
+
+void setShadersBuild(bool build)
+{
+	shadersBuildStorage() = build;
+}
+
 }  // namespace glstub
 
 // ---------------------------------------------------------------------------
@@ -723,6 +734,13 @@ GLuint APIENTRY glCreateProgramObjectARB(void)
 	return next++;
 }
 
+void APIENTRY glGetObjectParameterivARB(GLuint, GLenum, GLint* params)
+{
+	REC(glGetObjectParameterivARB);
+	// Only ever asked for a compile or link status. See setShadersBuild.
+	*params = glstub::shadersBuildStorage() ? 1 : 0;
+}
+
 GLint APIENTRY glGetUniformLocationARB(GLuint, const char*)
 {
 	REC(glGetUniformLocationARB);
@@ -883,6 +901,7 @@ PROC WINAPI wglGetProcAddress(LPCSTR name)
 	    {"glGetUniformLocationARB",  reinterpret_cast<PROC>(glGetUniformLocationARB)},
 	    {"glUniform1iARB",           reinterpret_cast<PROC>(glUniform1iARB)},
 	    {"glUniform3fARB",           reinterpret_cast<PROC>(glUniform3fARB)},
+	    {"glGetObjectParameterivARB", reinterpret_cast<PROC>(glGetObjectParameterivARB)},
 	    {"wglSwapIntervalEXT",       reinterpret_cast<PROC>(wglSwapIntervalEXT)},
 	};
 

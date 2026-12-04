@@ -21,9 +21,12 @@
 #include <rsWin32Saver/rsWin32Saver.h>
 
 #include <array>
+#include <cstring>
+#include <new>
 
 #include "resource.h"
 #include "hyperspaceSettings.h"
+#include "stretchedParticle.h"
 
 // hyperspace.cpp has no header; its contract with the framework is by name. See
 // the note on cpp:S5421 in test_fieldlines.cpp - these are declarations, not
@@ -103,6 +106,7 @@ protected:
         numAnimTexFrames = 20;
         frameTime = 0.0f;
         glstub::setExtensionString(nullptr);
+        glstub::setShadersBuild(true);
     }
 };
 
@@ -418,6 +422,10 @@ TEST_F(Hyperspace, BuildsItsCausticTexturesOnTheFirstFrame) {
     EXPECT_EQ(glstub::trace().countCalls("glReadPixels"), numAnimTexFrames);
     EXPECT_GE(glstub::trace().countCalls("gluBuild2DMipmaps"), numAnimTexFrames);
     EXPECT_GT(glstub::trace().texturesGenerated, 0);
+
+    // The build is never presented: the one swap is the frame itself. Swapping
+    // per texture showed each one as a square in the corner during startup.
+    EXPECT_EQ(glstub::trace().countCalls("wglSwapLayerBuffers"), 1);
 }
 
 // --- framework entry points ------------------------------------------------
@@ -487,4 +495,60 @@ TEST(HyperspaceDialogs, ConfigureDialogRestoresDefaults) {
     screenSaverConfigureDialog(nullptr, WM_COMMAND, DEFAULTS, 0);
 
     EXPECT_EQ(dStars, defaultStars);
+}
+
+TEST_F(Hyperspace, DropsShadersWhenTheDriverRejectsThem) {
+    // The extensions are all there, so initExtensions succeeds, but the
+    // shaders do not compile. hyperspace used not to ask: it kept two programs
+    // that never linked and selected them every frame. It now takes the same
+    // non-shader path as a driver with no extensions at all.
+    stop();
+    glstub::setShadersBuild(false);
+    start();
+    EXPECT_EQ(dShaders, 0);
+
+    frameTime = kFrameSeconds;
+    draw();
+
+    EXPECT_GT(countPrimitives(GL_TRIANGLE_STRIP), 0);
+    EXPECT_EQ(glstub::trace().countCalls("glUseProgramObjectARB"), 0);
+    EXPECT_EQ(glstub::trace().countCalls("glActiveTextureARB"), 0);
+    EXPECT_TRUE(savertest::MatrixStackBalanced());
+    EXPECT_TRUE(savertest::PrimitivesPaired());
+}
+
+// --- stars -----------------------------------------------------------------
+
+TEST(HyperspaceStars, AStarStartsWithAKnownScreenPosition) {
+    // draw() subtracts lastScreenPos from screenPos before it has written
+    // either, so the constructor has to. Built over all-ones storage because
+    // that bit pattern is a NaN for a double: with the members left
+    // uninitialised these read back as NaN rather than as zero.
+    alignas(stretchedParticle) unsigned char storage[sizeof(stretchedParticle)];
+    std::memset(storage, 0xFF, sizeof(storage));
+    stretchedParticle* star = new (storage) stretchedParticle;
+
+    EXPECT_EQ(star->screenPos[0], 0.0);
+    EXPECT_EQ(star->screenPos[1], 0.0);
+    EXPECT_EQ(star->lastScreenPos[0], 0.0);
+    EXPECT_EQ(star->lastScreenPos[1], 0.0);
+
+    star->~stretchedParticle();
+}
+
+TEST_F(Hyperspace, AStarOnTheEyePointIsNotDrawn) {
+    // Zero distance to the eye would divide by zero building the billboard
+    // matrix and hand the driver NaN. The star is skipped for that frame.
+    start();
+    stretchedParticle star;
+    float eye[3] = {1.0f, 2.0f, 3.0f};
+    star.pos[0] = star.lastPos[0] = eye[0];
+    star.pos[1] = star.lastPos[1] = eye[1];
+    star.pos[2] = star.lastPos[2] = eye[2];
+    glstub::reset();
+
+    star.draw(eye);
+
+    EXPECT_EQ(glstub::trace().totalVertices(), 0u);
+    EXPECT_TRUE(savertest::MatrixStackBalanced());
 }

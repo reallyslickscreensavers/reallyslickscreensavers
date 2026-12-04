@@ -108,21 +108,50 @@ GLhandleARB gooProgram;
 GLhandleARB tunnelProgram;
 
 
-void initShaders(){
+// True when the object compiled (GL_OBJECT_COMPILE_STATUS_ARB) or linked
+// (GL_OBJECT_LINK_STATUS_ARB).
+bool shaderObjectBuilt(PFNGLGETOBJECTPARAMETERIVARBPROC getObjectParameter, GLhandleARB object, GLenum status){
+	GLint built = 0;
+	getObjectParameter(object, status, &built);
+	return built != 0;
+}
+
+
+// Builds both programs. Returns false if the driver rejected any shader or
+// either link, in which case neither program may be used: glUseProgramObjectARB
+// on a program that failed to link is an error on every frame, and the saver
+// has a non-shader path to fall back to instead.
+bool initShaders(){
+	// Resolved here rather than held as one more global entry point: nothing
+	// outside this function asks. It is part of GL_ARB_shader_objects, so it
+	// should always be there; without it there is no telling whether a shader
+	// built, so no shaders.
+	const PFNGLGETOBJECTPARAMETERIVARBPROC getObjectParameter =
+		(PFNGLGETOBJECTPARAMETERIVARBPROC)getProcAddr("glGetObjectParameterivARB");
+	if(!getObjectParameter)
+		return false;
+
+	bool built = true;
+
 	GLhandleARB vertShader = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
 	const GLchar* gooVertString = gooVertSource.c_str();
 	glShaderSourceARB(vertShader, 1, &gooVertString, NULL);
 	glCompileShaderARB(vertShader);
+	built = shaderObjectBuilt(getObjectParameter, vertShader, GL_OBJECT_COMPILE_STATUS_ARB) && built;
 
 	GLhandleARB fragShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 	const GLchar* gooFragString = gooFragSource.c_str();
 	glShaderSourceARB(fragShader, 1, &gooFragString, NULL);
 	glCompileShaderARB(fragShader);
+	built = shaderObjectBuilt(getObjectParameter, fragShader, GL_OBJECT_COMPILE_STATUS_ARB) && built;
 
 	gooProgram = glCreateProgramObjectARB();
 	glAttachObjectARB(gooProgram, vertShader);
 	glAttachObjectARB(gooProgram, fragShader);
 	glLinkProgramARB(gooProgram);
+	built = shaderObjectBuilt(getObjectParameter, gooProgram, GL_OBJECT_LINK_STATUS_ARB) && built;
+	if(!built)
+		return false;
 
 	glUseProgramObjectARB(gooProgram);
 	GLint loc = glGetUniformLocationARB(gooProgram, "normaltex0");
@@ -136,16 +165,23 @@ void initShaders(){
 	const GLchar* tunnelVertString = tunnelVertSource.c_str();
 	glShaderSourceARB(vertShader, 1, &tunnelVertString, NULL);
 	glCompileShaderARB(vertShader);
+	built = shaderObjectBuilt(getObjectParameter, vertShader, GL_OBJECT_COMPILE_STATUS_ARB) && built;
 
 	fragShader = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
 	const GLchar* tunnelFragString = tunnelFragSource.c_str();
 	glShaderSourceARB(fragShader, 1, &tunnelFragString, NULL);
 	glCompileShaderARB(fragShader);
+	built = shaderObjectBuilt(getObjectParameter, fragShader, GL_OBJECT_COMPILE_STATUS_ARB) && built;
 
 	tunnelProgram = glCreateProgramObjectARB();
 	glAttachObjectARB(tunnelProgram, vertShader);
 	glAttachObjectARB(tunnelProgram, fragShader);
 	glLinkProgramARB(tunnelProgram);
+	built = shaderObjectBuilt(getObjectParameter, tunnelProgram, GL_OBJECT_LINK_STATUS_ARB) && built;
+	if(!built){
+		glUseProgramObjectARB(0);  // the goo program was left current above
+		return false;
+	}
 
 	glUseProgramObjectARB(tunnelProgram);
 	loc = glGetUniformLocationARB(tunnelProgram, "tex0");
@@ -154,6 +190,7 @@ void initShaders(){
 	glUniform1iARB(loc, 1);
 
 	glUseProgramObjectARB(0);
+	return true;
 }
 
 

@@ -45,5 +45,8 @@ extern PFNGLUNIFORM1IARBPROC glUniform1iARB;
 
 int initExtensions();
 
+// Resolves one extension entry point by name, NULL if the driver has none.
+void* getProcAddr(char* name);
+
 
 #endif

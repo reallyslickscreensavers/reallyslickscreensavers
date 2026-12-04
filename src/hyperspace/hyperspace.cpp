@@ -598,8 +598,12 @@ void initSaver(){
 		theStarBurst->stars[i]->radius = rsRandf(float(dStarSize) * 0.001f) + float(dStarSize) * 0.001f;
 
 	glGenTextures(1, &nebulatex);
+	// A driver can advertise the extensions and still reject the shaders. Then
+	// the non-shader path below is the one to take, exactly as when the
+	// extensions are missing.
+	if(dShaders && !initShaders())
+		dShaders = 0;
 	if(dShaders){
-		initShaders();
 		numAnimTexFrames = 20;
 		glBindTexture(GL_TEXTURE_CUBE_MAP_ARB, nebulatex);
 		glTexParameteri(GL_TEXTURE_CUBE_MAP_ARB, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
